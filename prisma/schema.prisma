@@ -1,0 +1,37 @@
+// Prisma schema for the Application Management Dashboard
+//
+// LOCAL DEVELOPMENT: uses SQLite (zero setup, file-based, works out of the box).
+// PRODUCTION (Vercel): switch the datasource "provider" below to "postgresql"
+// and point DATABASE_URL at a hosted Postgres instance (Neon / Vercel Postgres /
+// Supabase all have free tiers). This is a two-line change — see README.md
+// section "Deploying to Vercel" for exact steps. Everything else (queries,
+// API routes, validation) stays identical because Prisma abstracts the SQL dialect.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Application {
+  id               String   @id @default(cuid())
+  applicationCode  String   @unique // human-friendly id shown in UI, e.g. APP-1001
+  applicantName    String
+  email            String
+  phone            String
+  city             String
+  institution      String
+  course           String
+  graduationYear   Int
+  requestedAmount  Float
+  status           String   @default("Pending") // Pending | Approved | Rejected
+  appliedAt        DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+  @@index([applicantName])
+}
